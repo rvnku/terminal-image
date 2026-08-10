@@ -18,7 +18,7 @@ pub fn render_frame(image: &DynamicImage, cols: u16, rows: u16, depth: u8) -> St
 
     let mut lines = Vec::with_capacity(rows as usize);
     for _ in 0..top {
-        lines.push(String::new());
+        lines.push(" ".repeat((left + width) as usize));
     }
 
     for y in (0..height).step_by(2) {

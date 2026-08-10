@@ -41,24 +41,29 @@ impl GifStream {
         Ok(())
     }
 
-    pub fn next_frame(&mut self) -> Result<Option<(DynamicImage, f64)>> {
-        loop {
-            if let Some(frames) = &mut self.frames {
-                if let Some(frame_res) = frames.next() {
-                    let frame = frame_res?;
-                    let img = DynamicImage::ImageRgba8(frame.buffer().clone())
-                        .resize_exact(self.width, self.height, self.resize_filter);
-                    let (numer, denom) = frame.delay().numer_denom_ms();
-                    let secs = if denom > 0 { numer as f64 / denom as f64 / 1000.0 } else { 0.1 };
-                    return Ok(Some((img, secs)));
+pub fn next_frame(&mut self) -> Result<Option<(DynamicImage, f64)>> {
+    loop {
+        if let Some(frames) = &mut self.frames {
+            if let Some(frame_res) = frames.next() {
+                let frame = frame_res?;
+                let img = DynamicImage::ImageRgba8(frame.buffer().clone())
+                    .resize_exact(self.width, self.height, self.resize_filter);
+                let (numer, denom) = frame.delay().numer_denom_ms();
+                let secs = if denom > 0 && numer > 0 {
+                    let s = numer as f64 / denom as f64 / 1000.0;
+                    if s < 0.01 { 0.1 } else { s }
                 } else {
-                    self.reset()?;
-                    continue;
-                }
+                    0.1
+                };
+                return Ok(Some((img, secs)));
             } else {
                 self.reset()?;
                 continue;
             }
+        } else {
+            self.reset()?;
+            continue;
         }
     }
+}
 }

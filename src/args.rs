@@ -28,6 +28,10 @@ pub struct Args {
     #[arg(short = 'd', long, default_value_t = 1)]
     pub depth: u8,
 
+    /// Alternate screen
+    #[arg(short = 'a', long)]
+    pub alternate: bool,
+
     /// Shows this message
     #[arg(short = '?', long = "help", action = ArgAction::Help)]
     help: Option<bool>,

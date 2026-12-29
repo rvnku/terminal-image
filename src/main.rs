@@ -21,11 +21,11 @@ fn main() -> Result<()> {
     let (cols, rows) = get_terminal_size();
     let (width, height) = compute_media_size(media_type, &args.path, args.width, args.height, cols, rows)?;
 
-    let _terminal = Terminal::new()?;
+    let _terminal = Terminal::new(args.alternate)?;
     match media_type {
-        MediaType::Image => show_static(&args.path, width, height, cols, rows, args.scale, args.depth)?,
-        MediaType::Gif => show_animation(&args.path, width, height, cols, rows, args.scale, args.depth)?,
-        MediaType::Video => show_video(&args.path, width, height, cols, rows, args.scale, args.depth)?,
+        MediaType::Image => show_static(&args.path, width, height, cols, rows, args.scale, args.depth, args.alternate)?,
+        MediaType::Gif => show_animation(&args.path, width, height, cols, rows, args.scale, args.depth, args.alternate)?,
+        MediaType::Video => show_video(&args.path, width, height, cols, rows, args.scale, args.depth, args.alternate)?,
     }
 
     Ok(())

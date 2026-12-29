@@ -6,19 +6,27 @@ pub fn get_terminal_size() -> (u16, u16) {
     size().unwrap_or((80, 24))
 }
 
-pub struct Terminal;
+pub struct Terminal {
+    alternate_screen: bool,
+}
 
 impl Terminal {
-    pub fn new() -> Result<Self, Error> {
+    pub fn new(alternate_screen: bool) -> Result<Self, Error> {
         enable_raw_mode()?;
-        execute!(stdout(), EnterAlternateScreen)?;
-        Ok(Self)
+        if alternate_screen {
+            execute!(stdout(), EnterAlternateScreen)?;
+        };
+        Ok(Self {
+            alternate_screen
+        })
     }
 }
 
 impl Drop for Terminal {
     fn drop(&mut self) {
-        let _ = execute!(stdout(), LeaveAlternateScreen);
+        if self.alternate_screen {
+            let _ = execute!(stdout(), LeaveAlternateScreen);
+        };
         let _ = disable_raw_mode();
     }
 }
